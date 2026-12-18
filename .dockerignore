@@ -1,9 +1,12 @@
-# Files kept out of the image build context: the build needs only the Dockerfile and the licence.
+# Files kept out of the image build context: the build needs only the Dockerfile and the licence, because every program is downloaded or built from a pinned source.
+# Version control data and CI configuration never belong in a layer.
 .git
 .github/
+# Documentation, scripts and notes are for readers and for CI, not for the image.
 docs/
 scripts/
 *.md
+# Environment files, keys and certificates can hold secrets; a build context must never carry them.
 .env*
 *.key
 *.pem
