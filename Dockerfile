@@ -21,7 +21,8 @@ ARG RADICLE_SHA256=3d78e3ffc17f9e6eca7fcd3acc439f2252060532eb457cf17f2747fed4cc6
 WORKDIR /dl
 # The build stops here if the download differs from the pinned sum, so a changed or tampered file never reaches the image.
 RUN wget -q -O radicle.tar.xz "https://files.radicle.dev/releases/${RADICLE_VERSION}/radicle-${RADICLE_VERSION}-x86_64-unknown-linux-musl.tar.xz" \
- && echo "${RADICLE_SHA256}  radicle.tar.xz" | sha256sum -c - \
+ && echo "${RADICLE_SHA256}  radicle.tar.xz" > radicle.sha256 \
+ && sha256sum -c radicle.sha256 \
  && mkdir /out \
  && tar -xJf radicle.tar.xz -C /out --strip-components=1 \
  && ls /out/bin
@@ -63,8 +64,10 @@ LABEL org.opencontainers.image.title="radicle-node-image" \
       org.opencontainers.image.licenses="0BSD AND MIT AND Apache-2.0" \
       org.opencontainers.image.version="${VERSION}"
 
-# git is what the node and the adapter call; the version is the one Alpine 3.23 carries on the pinned index.
-RUN apk add --no-cache git \
+# git is what the node and the adapter call. `apk upgrade` first moves the base's own packages (busybox, musl, ssl) to the fixed revisions Alpine has published since the
+# pinned base image was cut, which is what keeps the scan clean between base-image bumps; the build is therefore not byte-reproducible (FU-0255 records that this image is not a consensus candidate).
+RUN apk upgrade --no-cache \
+ && apk add --no-cache git \
  && mkdir -p /var/lib/radicle \
  && chown 65532:65532 /var/lib/radicle
 COPY --from=radicle /out/bin/rad /out/bin/radicle-node /out/bin/git-remote-rad /usr/local/bin/
