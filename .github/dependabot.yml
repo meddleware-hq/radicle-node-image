@@ -1,0 +1,24 @@
+# Dependabot: weekly, grouped update pull requests for the Docker base images and the GitHub Actions (the fleet policy, D41 and D52, in the workspace's docs/audit/LENS_GROUNDING_LOG.md).
+# Minor and patch updates are merged when CI is green. The Radicle release, the broker version and the adapter commit are ARGs in the Dockerfile and move by hand with their checksums.
+version: 2
+updates:
+  # The Dockerfile's base images and their digest pins.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    # Five open at a time keeps the queue reviewable.
+    open-pull-requests-limit: 5
+    groups:
+      # One pull request moves every image pin together.
+      docker:
+        patterns: ['*']
+  # Actions are pinned by full commit SHA (D12); one pull request moves every pin together.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      github-actions:
+        patterns: ['*']

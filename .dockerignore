@@ -1,0 +1,9 @@
+# Files kept out of the image build context: the build needs only the Dockerfile and the licence.
+.git
+.github/
+docs/
+scripts/
+*.md
+.env*
+*.key
+*.pem

@@ -1,0 +1,5 @@
+# Local build output and secrets that must never be committed.
+.env*
+*.key
+*.pem
+/out/

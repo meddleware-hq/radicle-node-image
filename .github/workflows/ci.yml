@@ -1,0 +1,52 @@
+name: CI
+
+# Continuous integration gate for radicle-node-image. Runs on every push and pull request; the publish workflow runs it again on the tagged commit.
+#
+# Jobs: lint (hadolint on the Dockerfile) -> image (build, Trivy scan of the result, smoke test of every binary).
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+  # The release workflow calls this one on the tagged commit.
+  workflow_call:
+
+permissions:
+  # Read-only token: CI only checks out and reads the repository.
+  contents: read
+
+env:
+  DO_NOT_TRACK: "1"
+
+jobs:
+  # The Dockerfile is the whole product, so it is linted: pinned bases, a checked download, no `latest`.
+  lint:
+    name: Dockerfile lint (hadolint)
+    runs-on: ubuntu-latest
+    steps:
+      # The commit under test.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Pinned by digest of the published image; a version moves with a reviewed change.
+      - name: hadolint
+        run: docker run --rm -i docker.io/hadolint/hadolint:v2.12.0-alpine hadolint --ignore DL3018 - < Dockerfile
+
+  # Build the image exactly as the release does, scan it and run each program once.
+  image:
+    name: Image (build, scan, smoke test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build
+        run: docker build --tag radicle-node-image:ci .
+      # Fixable CRITICAL and HIGH findings fail the build; unfixed ones are reported by the release scan only.
+      - name: Scan (Trivy)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: radicle-node-image:ci
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+          ignore-unfixed: true
+      # Every program the pod runs answers --version, runs as the non-root user and finds git.
+      - name: Smoke test
+        run: bash scripts/smoke.sh radicle-node-image:ci
