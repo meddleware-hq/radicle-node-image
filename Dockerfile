@@ -3,6 +3,7 @@
 # =============================================================================
 # Stages:
 #   radicle  : downloads the pinned Radicle release (rad, radicle-node, git-remote-rad), checks its sha256, unpacks it
+#   httpd    : the same for the separate radicle-httpd release (the read-only web API; it has its own version and signer)
 #   broker   : builds radicle-ci-broker (cib) from crates.io at the pinned version, with --locked
 #   adapter  : builds ci-adapter (the Kubernetes adapter, feature `cluster`) from the pinned commit of its repository
 #   runtime  : Alpine with git (radicle-node and the adapter call git) and nothing else
@@ -25,6 +26,21 @@ RUN wget -q -O radicle.tar.xz "https://files.radicle.dev/releases/${RADICLE_VERS
  && sha256sum -c radicle.sha256 \
  && mkdir /out \
  && tar -xJf radicle.tar.xz -C /out --strip-components=1 \
+ && ls /out/bin
+
+# ── The HTTP daemon ──────────────────────────────────────────────────────────
+FROM docker.io/library/alpine:3.23@sha256:469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2 AS httpd
+# radicle-httpd is released on its own (files.radicle.dev/releases/radicle-httpd), signed by a different key from the node's. 0.30.0 was chosen on 2026-12-19: its detached signature
+# verifies with `ssh-keygen -Y check-novalidate -n file` against the key the download page lists for the daemon (SHA256:s/6EWLSAoeZWREZxj8vr6FtM6NaDjWhwsGB80eoaSzs), and the sum below is
+# the one published beside the tarball. 0.31.0 (2026-11-09) was signed by a key the page does not list yet, so it waits.
+ARG HTTPD_VERSION=0.30.0
+ARG HTTPD_SHA256=dd16f6f966e62fafee5a6547d1e31c8857c607c5d955380872c9e7a06500285f
+WORKDIR /dl
+RUN wget -q -O httpd.tar.xz "https://files.radicle.dev/releases/radicle-httpd/${HTTPD_VERSION}/radicle-httpd-${HTTPD_VERSION}-x86_64-unknown-linux-musl.tar.xz" \
+ && echo "${HTTPD_SHA256}  httpd.tar.xz" > httpd.sha256 \
+ && sha256sum -c httpd.sha256 \
+ && mkdir /out \
+ && tar -xJf httpd.tar.xz -C /out --strip-components=1 \
  && ls /out/bin
 
 # ── The CI broker ────────────────────────────────────────────────────────────
@@ -71,6 +87,7 @@ RUN apk upgrade --no-cache \
  && mkdir -p /var/lib/radicle \
  && chown 65532:65532 /var/lib/radicle
 COPY --from=radicle /out/bin/rad /out/bin/radicle-node /out/bin/git-remote-rad /usr/local/bin/
+COPY --from=httpd /out/bin/radicle-httpd /usr/local/bin/
 COPY --from=broker /out/bin/cib /usr/local/bin/cib
 COPY --from=adapter /out/bin/ci-adapter /usr/local/bin/ci-adapter
 # This repository's own licence (0BSD). The upstream tarball ships no licence texts; Radicle and the broker are MIT or Apache-2.0 (see the README).
@@ -80,5 +97,5 @@ COPY LICENSE /usr/share/licenses/radicle-node-image/LICENSE
 USER 65532:65532
 ENV RAD_HOME=/var/lib/radicle
 WORKDIR /var/lib/radicle
-EXPOSE 8776
+EXPOSE 8776 8080
 ENTRYPOINT ["/usr/local/bin/radicle-node"]

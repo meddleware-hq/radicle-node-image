@@ -3,7 +3,7 @@
 #
 #   bash scripts/smoke.sh <image>      (CONTAINER_ENGINE=podman for rootless podman)
 #
-# Checks: radicle-node, rad, git-remote-rad, cib and ci-adapter exist and start; the user is 65532, not root; git is present for the node and the adapter;
+# Checks: radicle-node, rad, radicle-httpd, git-remote-rad, cib and ci-adapter exist and start; the user is 65532, not root; git is present for the node and the adapter;
 # RAD_HOME is the volume path and is writable by that user; the node refuses to start without an identity (it must not create one by itself).
 set -euo pipefail
 
@@ -18,7 +18,7 @@ bad() { fail=$((fail + 1)); echo "  FAIL $*"; }
 # run <program and arguments>: the image's own tools, with no entrypoint, as the image's user.
 run() { "${engine}" run --rm --entrypoint "$1" "${image}" "${@:2}"; }
 
-for prog in radicle-node rad cib; do
+for prog in radicle-node rad radicle-httpd cib; do
   if run "${prog}" --version >/dev/null 2>&1; then ok "${prog} --version"; else bad "${prog} --version"; fi
 done
 # git-remote-rad and ci-adapter print no version: it is enough that the files are there and executable.

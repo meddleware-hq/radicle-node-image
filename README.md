@@ -28,14 +28,15 @@ cosign verify --certificate-identity-regexp '^https://github.com/meddleware-org/
 
 ## Moving a pin
 
-- **Radicle:** take the new version and the sha256 published beside the tarball (`files.radicle.dev/releases/<version>/`), change both ARGs together, build, run the smoke test.
+- **Radicle (node):** take the new version and the sha256 published beside the tarball (`files.radicle.dev/releases/<version>/`), change both ARGs together, build, run the smoke test.
   Upstream has no release that fixes the unencrypted node transport yet (workspace FU-0256); the seed carries public repositories only.
 - **Broker:** change `BROKER_VERSION`. **Adapter:** change `CI_ADAPTER_REV` to a commit whose CI is green.
 - **Base images:** Dependabot moves the digests; merge when CI is green.
 
-## Not in this image
+## The HTTP daemon
 
-`radicle-httpd` (the web view): the crates.io release (0.10.0) is two years behind the node, and the current one is distributed only through Radicle itself, so the browsing
-page waits for a release that can be pinned. Nothing in the CI path needs it.
+`radicle-httpd` (the read-only web API and HTTPS clone endpoint) has its own release page and its own signer. The pinned version is the newest one whose detached signature verifies against the key the
+download page lists for it (`ssh-keygen -Y check-novalidate -n file -s <archive>.sig < <archive>`, key `SHA256:s/6EWLSAoeZWREZxj8vr6FtM6NaDjWhwsGB80eoaSzs`) and whose sha256 equals the published one. To bump `HTTPD_VERSION`
+and `HTTPD_SHA256`, do both checks again; a release signed by a key the page does not list waits. It serves JSON only: a browsable interface is a separate program (the Radicle explorer) and is not in this image.
 
 Licence: 0BSD for this repository; the bundled programs keep their own licences (Radicle and the broker: MIT or Apache-2.0). How to propose a change: [CONTRIBUTING.md](CONTRIBUTING.md).

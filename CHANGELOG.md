@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.0.2] - 2026-12-19
+
+### Added
+- `radicle-httpd` 0.30.0 (sha256 checked in the build; signature verified at pin time against the key the download page lists), smoke-tested; port 8080 exposed.
+
 ## [0.0.1] - 2026-12-18
 
 ### Added
