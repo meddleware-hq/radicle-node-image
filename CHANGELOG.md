@@ -6,6 +6,7 @@
 
 ### Added
 - `radicle-httpd` 0.30.0 (sha256 checked in the build; signature verified at pin time against the key the download page lists), smoke-tested; port 8080 exposed.
+- `cibtool`, the broker's operator tool: `cibtool trigger --patch <id>` re-runs CI for a patch after a delegate approved it (a label change raises no event).
 
 ## [0.0.1] - 2026-12-18
 

@@ -51,7 +51,7 @@ RUN apk add --no-cache musl-dev build-base cmake pkgconf openssl-dev
 # --locked builds exactly the lock file the crate was published with.
 # The release profile keeps debug information, which made the binary 227 MB; stripping leaves the program unchanged.
 RUN cargo install radicle-ci-broker --version "${BROKER_VERSION}" --locked --root /out \
- && strip /out/bin/cib
+ && strip /out/bin/cib /out/bin/cibtool
 
 # ── The Kubernetes adapter ───────────────────────────────────────────────────
 FROM docker.io/library/rust:1-alpine@sha256:68c96a48cf7f805dc474b7f73379b03b79753d9894bf35d2fbdfa5c59b06e8b0 AS adapter
@@ -88,7 +88,7 @@ RUN apk upgrade --no-cache \
  && chown 65532:65532 /var/lib/radicle
 COPY --from=radicle /out/bin/rad /out/bin/radicle-node /out/bin/git-remote-rad /usr/local/bin/
 COPY --from=httpd /out/bin/radicle-httpd /usr/local/bin/
-COPY --from=broker /out/bin/cib /usr/local/bin/cib
+COPY --from=broker /out/bin/cib /out/bin/cibtool /usr/local/bin/
 COPY --from=adapter /out/bin/ci-adapter /usr/local/bin/ci-adapter
 # This repository's own licence (0BSD). The upstream tarball ships no licence texts; Radicle and the broker are MIT or Apache-2.0 (see the README).
 COPY LICENSE /usr/share/licenses/radicle-node-image/LICENSE
