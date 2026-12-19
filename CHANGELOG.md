@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.0.3] - 2026-12-19
+
+### Changed
+- `ci-adapter` at `209fc20` (0.0.6): the new `job_runtime_class` setting, which the live seed uses to run delegates' jobs under `runc` (the node's default `crun` refuses a process the signal to its own child).
+
 ## [0.0.2] - 2026-12-19
 
 ### Added

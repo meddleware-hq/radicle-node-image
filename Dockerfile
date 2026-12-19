@@ -56,7 +56,7 @@ RUN cargo install radicle-ci-broker --version "${BROKER_VERSION}" --locked --roo
 # ── The Kubernetes adapter ───────────────────────────────────────────────────
 FROM docker.io/library/rust:1-alpine@sha256:68c96a48cf7f805dc474b7f73379b03b79753d9894bf35d2fbdfa5c59b06e8b0 AS adapter
 # The commit of github.com/meddleware-org/ci-adapter to build; the adapter has no registry release, so the pin is the commit.
-ARG CI_ADAPTER_REV=d3fe59f51367d9a427fd4858b62967b8f0c20628
+ARG CI_ADAPTER_REV=209fc20bf92ec76da8c28e72fd405e85bce8d28d
 RUN apk add --no-cache musl-dev build-base git
 RUN cargo install --git https://github.com/meddleware-org/ci-adapter --rev "${CI_ADAPTER_REV}" --locked --features cluster --root /out ci-adapter \
  && strip /out/bin/ci-adapter
