@@ -7,7 +7,7 @@ The container image of the Meddleware Radicle seed: `radicle-node` and `rad` fro
 | --- | --- | --- |
 | `radicle-node`, `rad`, `git-remote-rad` | the upstream release tarball (musl, static) | `RADICLE_VERSION` and `RADICLE_SHA256` in the Dockerfile; the build stops if the download differs |
 | `cib` | `radicle-ci-broker` on crates.io | `BROKER_VERSION`, built with `--locked` |
-| `ci-adapter` | [meddleware-org/ci-adapter](https://github.com/meddleware-org/ci-adapter), feature `cluster` | `CI_ADAPTER_REV`, a commit |
+| `ci-adapter` | [meddleware-hq/ci-adapter](https://github.com/meddleware-hq/ci-adapter), feature `cluster` | `CI_ADAPTER_REV`, a commit |
 | `git` | Alpine 3.23 | the pinned base image's package index |
 
 It is amd64 only. The runtime is Alpine (not distroless) because the node and the adapter run `git`. The user is 65532; `RAD_HOME` is `/var/lib/radicle`
@@ -18,12 +18,12 @@ podman build --tag radicle-node-image:dev .
 CONTAINER_ENGINE=podman bash scripts/smoke.sh radicle-node-image:dev
 ```
 
-Published images (`quay.io/meddleware-org/radicle-node-image`, also on Docker Hub) are signed keyless with cosign by this repository's `docker-publish.yml` on a
+Published images (`quay.io/meddleware/radicle-node-image`, also on Docker Hub) are signed keyless with cosign by this repository's `docker-publish.yml` on a
 `v*` tag, with a build-provenance attestation and an SBOM:
 
 ```bash
-cosign verify --certificate-identity-regexp '^https://github.com/meddleware-org/radicle-node-image/\.github/workflows/docker-publish\.yml@refs/tags/v' \
-  --certificate-oidc-issuer https://token.actions.githubusercontent.com quay.io/meddleware-org/radicle-node-image@<digest>
+cosign verify --certificate-identity-regexp '^https://github.com/meddleware-hq/radicle-node-image/\.github/workflows/docker-publish\.yml@refs/tags/v' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com quay.io/meddleware/radicle-node-image@<digest>
 ```
 
 ## Moving a pin

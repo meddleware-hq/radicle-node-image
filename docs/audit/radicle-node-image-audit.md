@@ -34,7 +34,7 @@ A small repository that assembles three upstream programs into one image: the Ra
 | --- | --- | --- | --- |
 | files.radicle.dev (upstream) | the release tarball | supply a changed archive | the sha256 pinned in the Dockerfile; the build stops on a mismatch |
 | crates.io and its dependencies | `radicle-ci-broker` 0.32.1 and its lock file | publish code that runs in the broker pod | exact version, `--locked`, `cargo install` builds the published lock |
-| GitHub `meddleware-org/ci-adapter` | the adapter source | supply other code under the same name | the 40-hex commit pinned in `CI_ADAPTER_REV` |
+| GitHub `meddleware-hq/ci-adapter` | the adapter source | supply other code under the same name | the 40-hex commit pinned in `CI_ADAPTER_REV` |
 | Docker Hub base images | Alpine and Rust bases | supply other layers | digest pins; Dependabot proposes bumps (the Docker group) |
 | Alpine package mirrors | `git`, upgraded base packages | supply a package | Alpine's signed index; Trivy gate; not reproducible (F1) |
 | CI (GitHub Actions) | publish secrets (not yet set), the cosign keyless identity | push an image under our name | per-repo secrets; keyless signature bound to the workflow identity; admission checks it (ADR-0017 D160) |

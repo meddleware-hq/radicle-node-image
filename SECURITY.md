@@ -2,7 +2,7 @@
 
 ## Scope
 
-This policy covers the container image build (`Dockerfile`, the workflows) and the published images `quay.io/meddleware-org/radicle-node-image` and `docker.io/meddleware/radicle-node-image`: a base-image or pin problem, a download that is not verified, a secret or key in an image layer, a program running as root.
+This policy covers the container image build (`Dockerfile`, the workflows) and the published images `quay.io/meddleware/radicle-node-image` and `docker.io/meddleware/radicle-node-image`: a base-image or pin problem, a download that is not verified, a secret or key in an image layer, a program running as root.
 
 It does not cover Radicle itself (report to [radicle.dev](https://radicle.dev)), the CI broker (its own project) or `ci-adapter` (its own repository and policy).
 
