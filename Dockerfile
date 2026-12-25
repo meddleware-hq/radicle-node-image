@@ -44,7 +44,7 @@ RUN wget -q -O httpd.tar.xz "https://files.radicle.dev/releases/radicle-httpd/${
  && ls /out/bin
 
 # ── The CI broker ────────────────────────────────────────────────────────────
-FROM docker.io/library/rust:1-alpine@sha256:68c96a48cf7f805dc474b7f73379b03b79753d9894bf35d2fbdfa5c59b06e8b0 AS broker
+FROM docker.io/library/rust:1-alpine@sha256:1906bb6dd3d6de828a5b0707f06fb35c1f1de4e79c3bceb0193df54e7caa6d32 AS broker
 ARG BROKER_VERSION=0.32.1
 # musl-dev and a C compiler are what the crates with C parts (ring, libgit2-sys) need on Alpine.
 RUN apk add --no-cache musl-dev build-base cmake pkgconf openssl-dev
@@ -54,7 +54,7 @@ RUN cargo install radicle-ci-broker --version "${BROKER_VERSION}" --locked --roo
  && strip /out/bin/cib /out/bin/cibtool
 
 # ── The Kubernetes adapter ───────────────────────────────────────────────────
-FROM docker.io/library/rust:1-alpine@sha256:68c96a48cf7f805dc474b7f73379b03b79753d9894bf35d2fbdfa5c59b06e8b0 AS adapter
+FROM docker.io/library/rust:1-alpine@sha256:1906bb6dd3d6de828a5b0707f06fb35c1f1de4e79c3bceb0193df54e7caa6d32 AS adapter
 # The commit of github.com/meddleware-hq/ci-adapter to build; the adapter has no registry release, so the pin is the commit.
 ARG CI_ADAPTER_REV=209fc20bf92ec76da8c28e72fd405e85bce8d28d
 RUN apk add --no-cache musl-dev build-base git
