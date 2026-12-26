@@ -3,7 +3,7 @@ name: Publish (Docker)
 #
 # Supply-chain controls (verifiable by any anonymous operator):
 #   - Single-architecture build (linux/amd64): the node is amd64 and the upstream Radicle release is verified per architecture
-#   - SBOM (SPDX) + SLSA provenance attached to the image by BuildKit
+#   - SLSA provenance attached to the image by BuildKit; an SBOM (SPDX, written by syft) attached as a signed cosign attestation
 #   - Keyless cosign signatures (Sigstore Fulcio/Rekor) over the image digest
 #   - GitHub-native build-provenance attestation
 #   - `latest` is published ONLY for stable (non-pre-release) semver tags
@@ -70,7 +70,7 @@ jobs:
       # The tagged commit.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # Buildx builds both architectures in one run.
+      # Buildx, because the plain builder cannot attach the provenance.
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
@@ -90,7 +90,7 @@ jobs:
           username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      # The same semver tags as the public registries, so every registry returns one digest for one tag.
+      # One list of tags for both registries, so each returns the same digest for a tag.
       - name: Compute tags and labels
         id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
@@ -104,7 +104,7 @@ jobs:
           flavor: |
             latest=auto
 
-      # One multi-architecture build, pushed with provenance; the digest it returns is what every later step signs and scans.
+      # One amd64 build, pushed to both registries with provenance; the digest it returns is what every later step signs and scans.
       - name: Build and push (amd64, provenance)
         id: build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
@@ -155,7 +155,7 @@ jobs:
       - name: Generate SBOM
         uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
-          image: quay.io/${{ vars.QUAY_NAMESPACE }}/${{ env.IMAGE }}@${{ steps.build.outputs.digest }}
+          image: quay.io/${{ vars.QUAY_NAMESPACE || 'meddleware' }}/${{ env.IMAGE }}@${{ steps.build.outputs.digest }}
           format: spdx-json
           output-file: sbom.spdx.json
           upload-artifact: false
@@ -164,8 +164,8 @@ jobs:
       - name: Attest SBOM (keyless)
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
-          QUAY_NS: ${{ vars.QUAY_NAMESPACE }}
-          DOCKERHUB_NS: ${{ vars.DOCKERHUB_NAMESPACE }}
+          QUAY_NS: ${{ vars.QUAY_NAMESPACE || 'meddleware' }}
+          DOCKERHUB_NS: ${{ vars.DOCKERHUB_NAMESPACE || 'meddleware' }}
         run: |
           cosign attest --yes --type spdxjson --predicate sbom.spdx.json "quay.io/${QUAY_NS}/${IMAGE}@${DIGEST}"
           cosign attest --yes --type spdxjson --predicate sbom.spdx.json "docker.io/${DOCKERHUB_NS}/${IMAGE}@${DIGEST}"

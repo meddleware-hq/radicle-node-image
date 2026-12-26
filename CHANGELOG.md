@@ -2,8 +2,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- README: how to configure, run, upgrade and back up a node from this image, each command run against the published 0.0.4; `radicle-httpd` and `cibtool` in the table of programs.
+
 ### Changed
 
+- Base image: Alpine 3.25 (from 3.23).
+- CI: hadolint 2.17.0, pinned by digest (it was a version tag only). The SBOM steps of the release fall back to the default namespaces like the other steps.
 - CI: the green-CI read is pinned to the web-foundation commit that refuses a tag on a commit that is not on main, even when the CI fallback would pass (workspace FU-0361).
 - CI: a release reads the green CI result instead of running CI again; the private-registry mirror job is removed (the private registry is filled on the node).
 

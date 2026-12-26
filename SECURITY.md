@@ -6,11 +6,9 @@ This policy covers the container image build (`Dockerfile`, the workflows) and t
 
 It does not cover Radicle itself (report to [radicle.dev](https://radicle.dev)), the CI broker (its own project) or `ci-adapter` (its own repository and policy).
 
-Report privately through GitHub's security advisories for this repository.
-
 ## Security model (invariants)
 
-1. **Every input is pinned.** Base images by digest, the Radicle release by version and sha256, the broker by version with `--locked`, the adapter by commit.
+1. **Every input is pinned.** Base images by digest, both Radicle releases (node and HTTP daemon) by version and sha256, the broker by version with `--locked`, the adapter by commit.
 2. **No secret or identity is in the image.** The node's key and passphrase arrive as a Secret on the volume at run time.
 3. **Non-root.** The image runs as 65532 and needs no capability.
 4. **Signed.** Each release is signed keyless with cosign, from this repository's `docker-publish.yml` on a `v*` tag, with provenance and an SBOM.

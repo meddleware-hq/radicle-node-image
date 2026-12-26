@@ -97,5 +97,6 @@ COPY LICENSE /usr/share/licenses/radicle-node-image/LICENSE
 USER 65532:65532
 ENV RAD_HOME=/var/lib/radicle
 WORKDIR /var/lib/radicle
+# 8776 is the node's peer port; 8080 is for radicle-httpd, which only runs when a deployment starts it (the default command is the node alone).
 EXPOSE 8776 8080
 ENTRYPOINT ["/usr/local/bin/radicle-node"]

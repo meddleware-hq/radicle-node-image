@@ -1,6 +1,7 @@
 name: CI
 
-# Continuous integration gate for radicle-node-image. Runs on every push and pull request; the publish workflow runs it again on the tagged commit.
+# Continuous integration gate for radicle-node-image. Runs on every push and pull request; the publish workflow reads its result for the tagged commit and runs it
+# again only when there is no green run.
 #
 # Jobs: lint (hadolint on the Dockerfile) -> image (build, Trivy scan of the result, smoke test of every binary).
 
@@ -9,7 +10,7 @@ on:
     branches: ["**"]
   pull_request:
     branches: ["**"]
-  # The release workflow calls this one on the tagged commit.
+  # The release workflow calls this one when the tagged commit has no green run.
   workflow_call:
 
 permissions:
@@ -27,9 +28,9 @@ jobs:
     steps:
       # The commit under test.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # Pinned by digest of the published image; a version moves with a reviewed change.
+      # Pinned by version and digest, moved by hand together: Dependabot reads the Dockerfile and the actions, not a `docker run`.
       - name: hadolint
-        run: docker run --rm -i docker.io/hadolint/hadolint:v2.12.0-alpine hadolint --ignore DL3018 - < Dockerfile
+        run: docker run --rm -i docker.io/hadolint/hadolint:v2.17.0-alpine@sha256:4bddb3dfc0f5183dfd32ddd0d63b4371a472b1845dd967aef63bc2cd7a89a480 hadolint --ignore DL3018 - < Dockerfile
 
   # Build the image exactly as the release does, scan it and run each program once.
   image:
@@ -47,6 +48,6 @@ jobs:
           severity: CRITICAL,HIGH
           exit-code: "1"
           ignore-unfixed: true
-      # Every program the pod runs answers --version, runs as the non-root user and finds git.
+      # Every program is there and starts, the user is not root, git is present and the node invents no identity (scripts/smoke.sh lists the checks).
       - name: Smoke test
         run: bash scripts/smoke.sh radicle-node-image:ci
